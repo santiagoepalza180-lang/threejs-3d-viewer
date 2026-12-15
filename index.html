@@ -29,12 +29,12 @@ button.primary{background:#167ba5;border-color:#39bce9}button:active{transform:s
 <div id="stage"></div>
 <section class="panel">
   <h1>THREE.JS 3D VIEWER</h1>
-  <div class="sub">Estudio de animación · ciudad 3D · personajes 2D y 3D</div>
+  <div class="sub">ESTUDIO 3D · personaje volumétrico activo · ciudad cinematográfica</div>
   <div class="row">
     <button class="primary" id="play">▶ Reproducir 10 s</button>
     <button id="record">● Grabar</button>
     <button id="reset">↺ Reiniciar</button>
-    <button id="mode">Personaje: 2D</button>
+    <button class="primary" id="mode">Personaje: 3D</button>
     <button id="cine">Cámara cine: OFF</button>
   </div>
   <div class="status">Estado: <span id="state">Listo</span> · Tiempo: <span id="timer">00:00</span><br>Arrastra para girar la cámara y usa dos dedos para acercar.</div>
@@ -46,13 +46,13 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
 
 const host=document.querySelector('#stage');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91b9d2); scene.fog=new THREE.Fog(0x91b9d2,18,58);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,150); camera.position.set(7,5.2,10);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,150); camera.position.set(5.7,3.9,8.2);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08; renderer.setClearColor(0x91b9d2,1);
 host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,1.3,0); controls.enableDamping=true; controls.dampingFactor=.06; controls.minDistance=5; controls.maxDistance=24; controls.maxPolarAngle=Math.PI*.48;
+const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,1.72,0); controls.enableDamping=true; controls.dampingFactor=.06; controls.minDistance=5; controls.maxDistance=24; controls.maxPolarAngle=Math.PI*.48;
 
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x465044,1.65));
 const sun=new THREE.DirectionalLight(0xffe0b5,3.2); sun.position.set(-6,10,7); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.025; sun.shadow.radius=5; sun.shadow.camera.left=-15;sun.shadow.camera.right=15;sun.shadow.camera.top=15;sun.shadow.camera.bottom=-15;scene.add(sun);
@@ -239,7 +239,7 @@ function drawCharacter(t){
 }
 const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
 const sprite=new THREE.Mesh(new THREE.PlaneGeometry(2.7,4.05),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
-sprite.position.set(0,2.05,0);scene.add(sprite);
+sprite.position.set(0,2.05,0);sprite.visible=false;scene.add(sprite);
 // Personaje 3D articulado seleccionable: conserva el dibujo 2D como modo original
 const rig=new THREE.Group();scene.add(rig);
 const skin=mat(0xf0c7a4,.82),shirt=mat(0xe05f49,.78),pants=mat(0x26364b,.82),hair=mat(0x49352d,.9),shoeMat=mat(0x172638,.65),eyeMat=mat(0x17202b,.4),white=mat(0xfff2dc,.5);
@@ -282,10 +282,10 @@ for(const side of [-1,1]){
  const shin=new THREE.Group();shin.position.y=-.66;leg.add(shin);limb(shin,pants,.58,.145);
  const shoe=ellipsoid(shin,shoeMat,[0,-.98,.16],[.23,.13,.36]);shoe.rotation.x=-.08;
 }
-rig.position.set(0,0,.08);rig.visible=false;
+rig.position.set(0,0,.08);rig.visible=true;
 // Modo de cámara cinematográfica: movimientos suaves durante la reproducción
-let cinematic=false,character3D=false;
-document.querySelector('#mode').onclick=()=>{character3D=!character3D;sprite.visible=!character3D;rig.visible=character3D;document.querySelector('#mode').textContent=character3D?'Personaje: 3D':'Personaje: 2D';};
+let cinematic=false,character3D=true;
+document.querySelector('#mode').onclick=()=>{character3D=!character3D;sprite.visible=!character3D;rig.visible=character3D;const b=document.querySelector('#mode');b.textContent=character3D?'Personaje: 3D':'Personaje: 2D';b.classList.toggle('primary',character3D);state.textContent=character3D?'Personaje 3D volumétrico':'Personaje 2D ilustrado';};
 document.querySelector('#cine').onclick=()=>{cinematic=!cinematic;document.querySelector('#cine').textContent='Cámara cine: '+(cinematic?'ON':'OFF');state.textContent=cinematic?'Cámara cinematográfica activada':'Cámara manual';};
 // subtle 3D pedestal / path
 const path=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.9,.08,48),mat(0x9b9b83));path.position.set(0,.04,0);path.receiveShadow=true;scene.add(path);
