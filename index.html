@@ -54,7 +54,8 @@ const controls=new OrbitControls(camera,renderer.domElement); controls.target.se
 
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x465044,1.65));
 const sun=new THREE.DirectionalLight(0xffe0b5,3.2); sun.position.set(-6,10,7); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.025; sun.shadow.radius=5; sun.shadow.camera.left=-15;sun.shadow.camera.right=15;sun.shadow.camera.top=15;sun.shadow.camera.bottom=-15;scene.add(sun);
-const fill=new THREE.PointLight(0x55bfff,13,26);fill.position.set(5,4,-3);scene.add(fill);\nconst rim=new THREE.DirectionalLight(0x9bdcff,1.1);rim.position.set(4,6,-8);scene.add(rim);
+const fill=new THREE.PointLight(0x55bfff,13,26);fill.position.set(5,4,-3);scene.add(fill);
+const rim=new THREE.DirectionalLight(0x9bdcff,1.1);rim.position.set(4,6,-8);scene.add(rim);
 
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x647b69));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
