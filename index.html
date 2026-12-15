@@ -32,7 +32,7 @@ button.active{background:#155d76;border-color:#62d6ff;box-shadow:inset 0 0 0 1px
 <body>
 <div id="stage"></div>
 <section class="panel">
-  <h1>THREE.JS 3D VIEWER</h1>
+  <h1>NEXUS STUDIO <span style="font-size:10px;color:#55d5ff;vertical-align:middle">v2.0</span></h1>
   <div class="sub">ESTUDIO 3D · personaje volumétrico activo · ciudad cinematográfica</div>
   <div class="groupTitle">Producción</div>
   <div class="row"><button class="primary" id="play">▶ Reproducir 15 s</button><button id="record">● Grabar</button><button id="reset">↺ Reiniciar</button></div>
@@ -42,12 +42,14 @@ button.active{background:#155d76;border-color:#62d6ff;box-shadow:inset 0 0 0 1px
   <div class="row"><button id="cine">Cámara cine: OFF</button><button id="ambience">Ambiente: Día</button><button id="cameraHome">Encuadre inicial</button></div>
   <div class="status">Estado: <span id="state">Listo</span> · Tiempo: <span id="timer">00:00</span><div class="meter"><i id="progress"></i></div><div style="margin-top:8px">Arrastra para girar · pellizca para acercar · usa los controles para dirigir la escena.</div></div>
 </section>
-<div id="hint">NEXUS STUDIO · ESCENA 3D INTERACTIVA</div>
+<div id="hint">NEXUS STUDIO · BUILD 2.0 · MOTOR 3D ACTIVO</div><div id="runtimeError" hidden style="position:fixed;z-index:20;left:12px;right:12px;bottom:48px;padding:12px;border:1px solid #ff7777;border-radius:10px;background:#351a20;color:#fff;font:12px system-ui"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 
 const host=document.querySelector('#stage');
+window.addEventListener('error',e=>{const box=document.querySelector('#runtimeError');if(box){box.hidden=false;box.textContent='Error de escena: '+(e.message||'No se pudo iniciar el motor 3D');}});
+window.addEventListener('unhandledrejection',e=>{const box=document.querySelector('#runtimeError');if(box){box.hidden=false;box.textContent='Error de carga: '+(e.reason?.message||String(e.reason));}});
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91b9d2); scene.fog=new THREE.Fog(0x91b9d2,18,58);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,150); camera.position.set(5.7,3.9,8.2);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -69,6 +71,7 @@ let ambienceMode=0;
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(1.35,24,18),new THREE.MeshBasicMaterial({color:0xffe1a6}));sunDisc.position.set(-15,12,-28);scene.add(sunDisc);
 
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const rubber=mat(0x171b22,.94,.02); // material de neumáticos del taxi
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x647b69));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 // Plaza urbana cinematográfica: aceras, calzada, bordillos y pavimento modular
 const asphalt=mat(0x303b49,.96),paving=mat(0x9b9b91,.92),curb=mat(0xc5bba8,.85);
