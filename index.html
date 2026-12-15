@@ -182,7 +182,8 @@ for(const x of [-15,15])for(const z of [-4,2]){
  for(let j=0;j<5;j++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),mat(j%2?0x36764a:0x4c8b55));leaf.position.set(x-.45+j*.22,.72+(j%2)*.13,z);leaf.scale.set(1,1.5,1);leaf.castShadow=true;scene.add(leaf)}
 }
 for(let x=-16;x<=16;x+=1){const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,7.8),mat(0x77786f));seam.position.set(x,.058,7);scene.add(seam)}
-\n// Sombras suaves de contacto bajo el personaje y rebote ambiental
+
+// Sombras suaves de contacto bajo el personaje y rebote ambiental
 const contactShadow=new THREE.Mesh(new THREE.CircleGeometry(.9,40),new THREE.MeshBasicMaterial({color:0x18232a,transparent:true,opacity:.24,depthWrite:false}));
 contactShadow.rotation.x=-Math.PI/2;contactShadow.position.set(0,.085,.05);scene.add(contactShadow);
 // Character: canvas sprite, drawn as a clean 2D cartoon card
@@ -268,7 +269,8 @@ const tie=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape().moveTo(-.09,2
 const tieKnot=new THREE.Mesh(new THREE.BoxGeometry(.15,.14,.07),mat(0x344d68));tieKnot.position.set(0,2.31,.4);rig.add(tieKnot);
 const belt=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.36),metal);belt.position.set(0,.97,0);rig.add(belt);
 const buckle=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.045),mat(0xe0b75c,.3,.7));buckle.position.set(0,.97,.2);rig.add(buckle);
-\nconst armPivots=[],legPivots=[];
+
+const armPivots=[],legPivots=[];
 for(const side of [-1,1]){
  const arm=new THREE.Group();arm.position.set(side*.57,2.28,0);rig.add(arm);armPivots.push(arm);
  limb(arm,shirt,.63,.16);
