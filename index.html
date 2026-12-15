@@ -275,7 +275,10 @@ for(const x of [-.19,.19]){
 }
 ellipsoid(headPivot,skin,[0,.34,.43],[.075,.07,.07]);
 const smileCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.12,.22,.405),new THREE.Vector3(0,.15,.47),new THREE.Vector3(.12,.22,.405));
-const smile=new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.018,6,false),eyeMat);headPivot.add(smile);\nconst surprisedMouth=ellipsoid(headPivot,eyeMat,[0,.205,.445],[.065,.095,.026]);surprisedMouth.visible=false;\nconst seriousCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.12,.19,.425),new THREE.Vector3(0,.17,.45),new THREE.Vector3(.12,.19,.425));\nconst seriousMouth=new THREE.Mesh(new THREE.TubeGeometry(seriousCurve,12,.018,6,false),eyeMat);seriousMouth.visible=false;headPivot.add(seriousMouth);
+const smile=new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.018,6,false),eyeMat);headPivot.add(smile);
+const surprisedMouth=ellipsoid(headPivot,eyeMat,[0,.205,.445],[.065,.095,.026]);surprisedMouth.visible=false;
+const seriousCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.12,.19,.425),new THREE.Vector3(0,.17,.45),new THREE.Vector3(.12,.19,.425));
+const seriousMouth=new THREE.Mesh(new THREE.TubeGeometry(seriousCurve,12,.018,6,false),eyeMat);seriousMouth.visible=false;headPivot.add(seriousMouth);
 // Acabados de vestuario: solapas, corbata, cinturón y hebilla
 const jacketMaterial=mat(0xb94e3f,.72);
 const lapelLeft=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape().moveTo(-.55,2.35).lineTo(-.12,2.28).lineTo(-.28,1.62).lineTo(-.62,1.2).lineTo(-.66,2.05)),jacketMaterial);lapelLeft.position.z=.325;rig.add(lapelLeft);
@@ -310,7 +313,13 @@ rig.position.set(0,0,.08);rig.visible=true;
 // Modo de cámara cinematográfica: movimientos suaves durante la reproducción
 let cinematic=false,character3D=true;
 let actionMode=0;
-const actionNames=['Caminar','Correr','Saludar','Bailar','Saltar'];\nconst expressionNames=['Sonrisa','Sorpresa','Seria'];let expressionMode=0,cameraShotMode=1;\nfunction setExpression(mode){expressionMode=mode;smile.visible=mode===0;surprisedMouth.visible=mode===1;seriousMouth.visible=mode===2;browParts.forEach((b,i)=>{b.rotation.z=(i===0?-.12:.12)+(mode===1?(i===0?.34:-.34):mode===2?(i===0?-.28:.28):0);b.position.y=mode===1?.73:mode===2?.66:.69;});const b=document.querySelector('#expression');b.textContent='Expresión: '+expressionNames[mode];state.textContent='Expresión '+expressionNames[mode].toLowerCase();}\ndocument.querySelector('#expression').onclick=()=>setExpression((expressionMode+1)%expressionNames.length);\nconst cameraShots=[{name:'Abierto',x:8.8,y:5.1,z:11.5,tx:0,ty:1.6},{name:'Medio',x:5.7,y:3.9,z:8.2,tx:0,ty:1.72},{name:'Primer plano',x:2.9,y:3.25,z:4.3,tx:0,ty:2.55}];\nfunction setCameraShot(mode){cameraShotMode=mode;const q=cameraShots[mode];cinematic=false;document.querySelector('#cine').textContent='Cámara cine: OFF';document.querySelector('#cine').classList.remove('active');camera.position.set(q.x,q.y,q.z);controls.target.set(q.tx,q.ty,0);controls.update();document.querySelector('#cameraShot').textContent='Plano: '+q.name;state.textContent='Encuadre '+q.name.toLowerCase();}\ndocument.querySelector('#cameraShot').onclick=()=>setCameraShot((cameraShotMode+1)%cameraShots.length);
+const actionNames=['Caminar','Correr','Saludar','Bailar','Saltar'];
+const expressionNames=['Sonrisa','Sorpresa','Seria'];let expressionMode=0,cameraShotMode=1;
+function setExpression(mode){expressionMode=mode;smile.visible=mode===0;surprisedMouth.visible=mode===1;seriousMouth.visible=mode===2;browParts.forEach((b,i)=>{b.rotation.z=(i===0?-.12:.12)+(mode===1?(i===0?.34:-.34):mode===2?(i===0?-.28:.28):0);b.position.y=mode===1?.73:mode===2?.66:.69;});const b=document.querySelector('#expression');b.textContent='Expresión: '+expressionNames[mode];state.textContent='Expresión '+expressionNames[mode].toLowerCase();}
+document.querySelector('#expression').onclick=()=>setExpression((expressionMode+1)%expressionNames.length);
+const cameraShots=[{name:'Abierto',x:8.8,y:5.1,z:11.5,tx:0,ty:1.6},{name:'Medio',x:5.7,y:3.9,z:8.2,tx:0,ty:1.72},{name:'Primer plano',x:2.9,y:3.25,z:4.3,tx:0,ty:2.55}];
+function setCameraShot(mode){cameraShotMode=mode;const q=cameraShots[mode];cinematic=false;document.querySelector('#cine').textContent='Cámara cine: OFF';document.querySelector('#cine').classList.remove('active');camera.position.set(q.x,q.y,q.z);controls.target.set(q.tx,q.ty,0);controls.update();document.querySelector('#cameraShot').textContent='Plano: '+q.name;state.textContent='Encuadre '+q.name.toLowerCase();}
+document.querySelector('#cameraShot').onclick=()=>setCameraShot((cameraShotMode+1)%cameraShots.length);
 const ambienceNames=['Día','Atardecer','Noche'];
 document.querySelector('#mode').onclick=()=>{character3D=!character3D;sprite.visible=!character3D;rig.visible=character3D;const b=document.querySelector('#mode');b.textContent=character3D?'Personaje: 3D':'Personaje: 2D';b.classList.toggle('primary',character3D);state.textContent=character3D?'Personaje 3D volumétrico':'Personaje 2D ilustrado';};
 document.querySelector('#cine').onclick=()=>{cinematic=!cinematic;const b=document.querySelector('#cine');b.textContent='Cámara cine: '+(cinematic?'ON':'OFF');b.classList.toggle('active',cinematic);state.textContent=cinematic?'Cámara cinematográfica activada':'Cámara manual';};
@@ -368,7 +377,8 @@ function animate(now){
  armPivots[0].rotation.z=actionMode===3?Math.sin(motionTime*5)*.55:0;
  armPivots[1].rotation.z=actionMode===3?-Math.sin(motionTime*5)*.55:0;
  if(character3D&&actionMode===2){armPivots[1].rotation.z=-.15-Math.max(0,Math.sin(motionTime*5))*.85;armPivots[1].rotation.x=-.25;}
- if(actionMode===3)rig.rotation.z=Math.sin(motionTime*5)*.055;else rig.rotation.z=0;\nif(actionMode===4){legPivots[0].rotation.x=-.48;legPivots[1].rotation.x=-.48;armPivots[0].rotation.z=.48;armPivots[1].rotation.z=-.48;}
+ if(actionMode===3)rig.rotation.z=Math.sin(motionTime*5)*.055;else rig.rotation.z=0;
+if(actionMode===4){legPivots[0].rotation.x=-.48;legPivots[1].rotation.x=-.48;armPivots[0].rotation.z=.48;armPivots[1].rotation.z=-.48;}
  contactShadow.position.x=character3D?rig.position.x:sprite.position.x;contactShadow.scale.setScalar(1+Math.sin(t*7)*.035);
  sprite.rotation.y=Math.sin(t*.7)*.12;
  taxi.position.x=-13+((t*.85)%27);
