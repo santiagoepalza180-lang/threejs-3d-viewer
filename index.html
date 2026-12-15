@@ -37,7 +37,7 @@ button.primary{background:#167ba5;border-color:#39bce9}button:active{transform:s
   </div>
   <div class="status">Estado: <span id="state">Listo</span> · Tiempo: <span id="timer">00:00</span><br>Arrastra para girar la cámara y usa dos dedos para acercar.</div>
 </section>
-<div id="hint">Demo inicial · Render 3D en tiempo real</div>
+<div id="hint">Plaza 3D detallada · personaje animado en tiempo real</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -58,26 +58,50 @@ const fill=new THREE.PointLight(0x55bfff,18,24);fill.position.set(5,4,-3);scene.
 
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x647b69));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-// stylized plaza paving
-for(let x=-12;x<=12;x+=2){const line=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,24),mat(0x9cac91));line.position.set(x,.012,0);scene.add(line)}
-for(let z=-12;z<=12;z+=2){const line=new THREE.Mesh(new THREE.BoxGeometry(24,.012,.025),mat(0x9cac91));line.position.set(0,.013,z);scene.add(line)}
-// background buildings
-for(let i=0;i<13;i++){
- const h=2.8+(i%4)*1.15,w=1.8+(i%3)*.5;
- const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,1.7),mat([0xb9a18b,0x8799a4,0xc7b59a,0x7e8e83][i%4]));
- b.position.set(-12+i*2, h/2, -9-(i%2)*1.5);b.castShadow=true;b.receiveShadow=true;scene.add(b);
- for(let y=.8;y<h-.3;y+=.9) for(let xx=-w/2+.35;xx<w/2;xx+=.65){
-  const win=new THREE.Mesh(new THREE.PlaneGeometry(.28,.42),mat(0x344c60,.35,.1));win.position.set(b.position.x+xx,y,-8.13-(i%2)*1.5);scene.add(win);
+// Plaza urbana cinematográfica: aceras, calzada, bordillos y pavimento modular
+const asphalt=mat(0x303b49,.96),paving=mat(0x9b9b91,.92),curb=mat(0xc5bba8,.85);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(34,12),asphalt);road.rotation.x=-Math.PI/2;road.position.set(0,.025,-1);road.receiveShadow=true;scene.add(road);
+const sidewalk=new THREE.Mesh(new THREE.PlaneGeometry(34,8),paving);sidewalk.rotation.x=-Math.PI/2;sidewalk.position.set(0,.035,7);sidewalk.receiveShadow=true;scene.add(sidewalk);
+for(const z of [-7,5]){const edge=new THREE.Mesh(new THREE.BoxGeometry(34,.22,.32),curb);edge.position.set(0,.12,z);edge.castShadow=true;edge.receiveShadow=true;scene.add(edge)}
+for(let x=-16;x<=16;x+=2){const tile=new THREE.Mesh(new THREE.BoxGeometry(1.94,.035,1.94),mat(x%4===0?0xb0aa9d:0x96958d));tile.position.set(x,.07,7);tile.receiveShadow=true;scene.add(tile)}
+for(let x=-14;x<=14;x+=5){const dash=new THREE.Mesh(new THREE.BoxGeometry(2,.025,.16),mat(0xe8dfc4));dash.position.set(x,.055,-1);scene.add(dash)}
+const facadeMats=[0xc8a982,0x9daeb0,0xd6c6a8,0x87958c,0xb98f79].map(c=>mat(c,.9));
+const glass=mat(0x29465a,.28,.25),frame=mat(0xf0dfc5,.8),dark=mat(0x39434a,.7),roofMats=[0x6c5550,0x59636a,0x8a6b52].map(c=>mat(c));
+for(let i=0;i<11;i++){
+ const w=2.45+(i%3)*.38,h=4.5+(i%4)*.85,d=2.5,x=-14+i*2.8,z=-10-(i%2)*.5;
+ const building=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),facadeMats[i%facadeMats.length]);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;building.add(body);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.22,.24,d+.22),roofMats[i%3]);roof.position.y=h+.12;roof.castShadow=true;building.add(roof);
+ const cornice=new THREE.Mesh(new THREE.BoxGeometry(w+.16,.16,d+.16),frame);cornice.position.y=.42;building.add(cornice);
+ for(let floor=1;floor<h-.8;floor+=1.25) for(let col=-w/2+.48;col<w/2-.25;col+=.82){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.55,.72,.07),glass);win.position.set(col,floor,-d/2-.045);building.add(win);
+  for(const dx of [-.31,.31]){const bar=new THREE.Mesh(new THREE.BoxGeometry(.055,.82,.1),frame);bar.position.set(col+dx,floor,-d/2-.09);building.add(bar)}
+  const sill=new THREE.Mesh(new THREE.BoxGeometry(.72,.09,.2),frame);sill.position.set(col,floor-.43,-d/2-.08);building.add(sill);
+  const cross=new THREE.Mesh(new THREE.BoxGeometry(.58,.045,.1),frame);cross.position.set(col,floor,-d/2-.1);building.add(cross);
  }
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.78,1.65,.12),dark);door.position.set(0,.83,-d/2-.08);building.add(door);
+ const doorTop=new THREE.Mesh(new THREE.BoxGeometry(.92,.14,.18),frame);doorTop.position.set(0,1.7,-d/2-.08);building.add(doorTop);
+ building.position.set(x,0,z);scene.add(building);
 }
-// trees
-function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,1.5,8),mat(0x65452e));trunk.position.set(x,.75,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,1),mat(0x39734c));crown.position.set(x,2,z);crown.castShadow=true;scene.add(crown)}
-tree(-5,-1);tree(5,-2);tree(-6,4);tree(6,4);
-// bench
-const bench= new THREE.Group();const wood=mat(0x805334),iron=mat(0x293846);
-for(let i=0;i<3;i++){let s=new THREE.Mesh(new THREE.BoxGeometry(2,.12,.18),wood);s.position.set(0,.65,i*.22);s.castShadow=true;bench.add(s)}
-for(let x of [-.8,.8]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,.65),iron);leg.position.set(x,.32,.22);bench.add(leg)}
-bench.position.set(-3,0,1.4);scene.add(bench);
+function lamp(x,z){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,3.3,10),dark);pole.position.set(x,1.65,z);pole.castShadow=true;scene.add(pole);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.65,.07,.07),dark);arm.position.set(x+.25,3.15,z);scene.add(arm);
+ const globe=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),mat(0xffe5a5,.25));globe.position.set(x+.52,3.05,z);scene.add(globe);
+ const glow=new THREE.PointLight(0xffc879,3,7);glow.position.copy(globe.position);scene.add(glow);
+}
+for(const x of [-11,-6,6,11])lamp(x,4.4);
+const bench=new THREE.Group(),wood=mat(0x805334),iron=mat(0x293846);
+for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(2,.12,.16),wood);s.position.set(0,.65,i*.2);s.castShadow=true;bench.add(s)}
+for(const x of [-.8,.8]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,.7),iron);leg.position.set(x,.32,.3);bench.add(leg)}
+bench.position.set(-3,0,4.1);scene.add(bench);
+function tree(x,z){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,1.55,10),mat(0x65452e));trunk.position.set(x,.78,z);trunk.castShadow=true;scene.add(trunk);
+ for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.72-j*.07,1),mat([0x39734c,0x4d8654,0x326746][j]));crown.position.set(x+(j-1)*.28,1.8+j*.48,z);crown.castShadow=true;scene.add(crown)}
+ const planter=new THREE.Mesh(new THREE.CylinderGeometry(.72,.62,.35,20),mat(0x827b6c));planter.position.set(x,.2,z);planter.castShadow=true;scene.add(planter);
+}
+tree(-8,4.2);tree(8,4.2);tree(-13,1);tree(13,1);
+for(const x of [-5,5]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.42,.3,.65,16),mat(0x9a6045));pot.position.set(x,.36,5.8);pot.castShadow=true;scene.add(pot);const bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),mat(0x47794b));bush.position.set(x,.95,5.8);bush.castShadow=true;scene.add(bush)}
+for(let i=0;i<18;i++){const h=2+(i%5)*1.15;const block=new THREE.Mesh(new THREE.BoxGeometry(2.4,h,2),mat([0x71818a,0x8d9690,0x9a8878][i%3]));block.position.set(-25+i*3.1,h/2,-19);block.castShadow=true;scene.add(block)}
 // Character: canvas sprite, drawn as a clean 2D cartoon card
 const c=document.createElement('canvas');c.width=512;c.height=768;const ctx=c.getContext('2d');
 function drawCharacter(t){
