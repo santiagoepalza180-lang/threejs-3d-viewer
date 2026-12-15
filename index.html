@@ -29,7 +29,7 @@ button.primary{background:#167ba5;border-color:#39bce9}button:active{transform:s
 <div id="stage"></div>
 <section class="panel">
   <h1>THREE.JS 3D VIEWER</h1>
-  <div class="sub">Prueba cinematográfica · personaje 2D en mundo 3D</div>
+  <div class="sub">Estudio de animación · ciudad 3D · personajes 2D y 3D</div>
   <div class="row">
     <button class="primary" id="play">▶ Reproducir 10 s</button>
     <button id="record">● Grabar</button>
@@ -58,6 +58,8 @@ scene.add(new THREE.HemisphereLight(0xe8f3ff,0x465044,1.65));
 const sun=new THREE.DirectionalLight(0xffe0b5,3.2); sun.position.set(-6,10,7); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.00018; sun.shadow.normalBias=0.025; sun.shadow.radius=5; sun.shadow.camera.left=-15;sun.shadow.camera.right=15;sun.shadow.camera.top=15;sun.shadow.camera.bottom=-15;scene.add(sun);
 const fill=new THREE.PointLight(0x55bfff,13,26);fill.position.set(5,4,-3);scene.add(fill);
 const rim=new THREE.DirectionalLight(0x9bdcff,1.1);rim.position.set(4,6,-8);scene.add(rim);
+const ambientBounce=new THREE.PointLight(0xffa66b,5,22);ambientBounce.position.set(-7,3,5);scene.add(ambientBounce);
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(1.35,24,18),new THREE.MeshBasicMaterial({color:0xffe1a6}));sunDisc.position.set(-15,12,-28);scene.add(sunDisc);
 
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x647b69));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -154,7 +156,33 @@ for(let i=0;i<11;i+=2){
  const glowPane=new THREE.Mesh(new THREE.PlaneGeometry(.2,.28),warmGlass);
  glowPane.position.set(x,1.15,z-1.31);scene.add(glowPane);
 }
-// Sombras suaves de contacto bajo el personaje y rebote ambiental
+// Más vida en la plaza: coche aparcado, escaparate, jardineras y juntas del pavimento
+const metal=mat(0x263747,.42,.62),paintBlue=mat(0x1b6687,.32,.28),rubber=mat(0x171b20,.95),lampGlass=mat(0xffe6b4,.22);
+function streetCar(x,z){
+ const car=new THREE.Group();
+ const lower=new THREE.Mesh(new THREE.BoxGeometry(3.1,.72,1.42),paintBlue);lower.position.y=.62;lower.castShadow=true;lower.receiveShadow=true;car.add(lower);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,.72,1.2),glass);cabin.position.set(-.12,1.28,0);cabin.castShadow=true;car.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.25),metal);roof.position.set(-.12,1.67,0);car.add(roof);
+ for(const wx of [-1.02,1.02])for(const wz of [-.72,.72]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.16,20),rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(wx,.38,wz);wheel.castShadow=true;car.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.17,16),metal);hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);car.add(hub);
+ }
+ for(const side of [-1,1]){const headlamp=new THREE.Mesh(new THREE.BoxGeometry(.12,.18,.08),lampGlass);headlamp.position.set(1.57,.76,side*.43);car.add(headlamp)}
+ car.position.set(x,0,z);scene.add(car);
+}
+streetCar(-7,-2.5);
+const shop=new THREE.Group();
+const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.5,.22,.75),mat(0xb94f43,.8));canopy.position.set(0,2.55,-1.55);shop.add(canopy);
+for(let i=0;i<5;i++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.24,.77),frame);stripe.position.set(-1+i*.5,2.55,-1.56);shop.add(stripe)}
+const display=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.25,.08),glass);display.position.set(0,1.45,-1.34);shop.add(display);
+const signboard=new THREE.Mesh(new THREE.BoxGeometry(2.1,.42,.12),mat(0x214d5b,.65));signboard.position.set(0,3.05,-1.5);shop.add(signboard);
+shop.position.set(11,0,-10);scene.add(shop);
+for(const x of [-15,15])for(const z of [-4,2]){
+ const planter=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,.9),mat(0x77776b));planter.position.set(x,.28,z);planter.castShadow=true;scene.add(planter);
+ for(let j=0;j<5;j++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),mat(j%2?0x36764a:0x4c8b55));leaf.position.set(x-.45+j*.22,.72+(j%2)*.13,z);leaf.scale.set(1,1.5,1);leaf.castShadow=true;scene.add(leaf)}
+}
+for(let x=-16;x<=16;x+=1){const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,7.8),mat(0x77786f));seam.position.set(x,.058,7);scene.add(seam)}
+\n// Sombras suaves de contacto bajo el personaje y rebote ambiental
 const contactShadow=new THREE.Mesh(new THREE.CircleGeometry(.9,40),new THREE.MeshBasicMaterial({color:0x18232a,transparent:true,opacity:.24,depthWrite:false}));
 contactShadow.rotation.x=-Math.PI/2;contactShadow.position.set(0,.085,.05);scene.add(contactShadow);
 // Character: canvas sprite, drawn as a clean 2D cartoon card
@@ -223,15 +251,24 @@ const headPivot=new THREE.Group();headPivot.position.set(0,2.78,0);rig.add(headP
 ellipsoid(headPivot,skin,[0,.48,0],[.52,.61,.43]);
 ellipsoid(headPivot,hair,[0,.87,-.015],[.53,.28,.44]);
 ellipsoid(headPivot,hair,[-.43,.66,0],[.12,.27,.35]);ellipsoid(headPivot,hair,[.43,.66,0],[.12,.27,.35]);
+const eyeWhites=[],eyePupils=[];
 for(const x of [-.19,.19]){
- ellipsoid(headPivot,white,[x,.5,.385],[.105,.13,.045]);
- ellipsoid(headPivot,eyeMat,[x,.5,.427],[.045,.075,.025]);
+ const eyeWhite=ellipsoid(headPivot,white,[x,.5,.385],[.105,.13,.045]);eyeWhites.push(eyeWhite);
+ const pupil=ellipsoid(headPivot,eyeMat,[x,.5,.427],[.045,.075,.025]);eyePupils.push(pupil);
  const brow=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.045),hair);brow.position.set(x,.69,.39);brow.rotation.z=x<0?-.12:.12;headPivot.add(brow);
 }
 ellipsoid(headPivot,skin,[0,.34,.43],[.075,.07,.07]);
 const smileCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.12,.22,.405),new THREE.Vector3(0,.15,.47),new THREE.Vector3(.12,.22,.405));
 const smile=new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.018,6,false),eyeMat);headPivot.add(smile);
-const armPivots=[],legPivots=[];
+// Acabados de vestuario: solapas, corbata, cinturón y hebilla
+const jacketMaterial=mat(0xb94e3f,.72);
+const lapelLeft=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape().moveTo(-.55,2.35).lineTo(-.12,2.28).lineTo(-.28,1.62).lineTo(-.62,1.2).lineTo(-.66,2.05)),jacketMaterial);lapelLeft.position.z=.325;rig.add(lapelLeft);
+const lapelRight=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape().moveTo(.55,2.35).lineTo(.12,2.28).lineTo(.28,1.62).lineTo(.62,1.2).lineTo(.66,2.05)),jacketMaterial);lapelRight.position.z=.325;rig.add(lapelRight);
+const tie=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape().moveTo(-.09,2.34).lineTo(.09,2.34).lineTo(.07,1.78).lineTo(0,1.65).lineTo(-.07,1.78)),mat(0x273c55,.5));tie.position.z=.39;rig.add(tie);
+const tieKnot=new THREE.Mesh(new THREE.BoxGeometry(.15,.14,.07),mat(0x344d68));tieKnot.position.set(0,2.31,.4);rig.add(tieKnot);
+const belt=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.36),metal);belt.position.set(0,.97,0);rig.add(belt);
+const buckle=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.045),mat(0xe0b75c,.3,.7));buckle.position.set(0,.97,.2);rig.add(buckle);
+\nconst armPivots=[],legPivots=[];
 for(const side of [-1,1]){
  const arm=new THREE.Group();arm.position.set(side*.57,2.28,0);rig.add(arm);armPivots.push(arm);
  limb(arm,shirt,.63,.16);
@@ -278,11 +315,20 @@ function animate(now){
  rig.position.y=character3D?Math.abs(Math.sin(motionTime*7))*.045:0;
  rig.rotation.y=character3D?Math.sin(motionTime*.7)*.13:0;
  headPivot.rotation.z=character3D?Math.sin(motionTime*2.2)*.035:0;
+ const blink3D=Math.pow(Math.max(0,Math.sin(motionTime*1.7+1.2)),38);
+ for(const eye of eyeWhites)eye.scale.y=.13*(1-blink3D*.9);
+ for(const pupil of eyePupils)pupil.scale.y=.075*(1-blink3D*.9);
  armPivots[0].rotation.x=character3D?walk*.52:0;armPivots[1].rotation.x=character3D?-walk*.52:0;
  legPivots[0].rotation.x=character3D?-walk*.48:0;legPivots[1].rotation.x=character3D?walk*.48:0;
  contactShadow.position.x=character3D?rig.position.x:sprite.position.x;contactShadow.scale.setScalar(1+Math.sin(t*7)*.035);
  sprite.rotation.y=Math.sin(t*.7)*.12;
- if(running&&cinematic){camera.position.x+=(7+Math.sin(elapsed*.48)*1.05-camera.position.x)*.018;camera.position.y+=(5.2+Math.sin(elapsed*.72)*.3-camera.position.y)*.018;camera.position.z+=(10+Math.sin(elapsed*.32)*.45-camera.position.z)*.012;controls.target.x+=(sprite.position.x*.12-controls.target.x)*.02;}
+ if(running&&cinematic){
+ const shot=elapsed<3?{x:6.3,y:4.3,z:9.2,tx:0,ty:1.8}:elapsed<7?{x:8.8,y:5.1,z:11.5,tx:.3,ty:1.55}:{x:5.2,y:3.8,z:8.5,tx:-.25,ty:1.7};
+ camera.position.x+=(shot.x+Math.sin(elapsed*.55)*.35-camera.position.x)*.025;
+ camera.position.y+=(shot.y+Math.sin(elapsed*.7)*.18-camera.position.y)*.025;
+ camera.position.z+=(shot.z-camera.position.z)*.025;
+ controls.target.x+=(shot.tx-controls.target.x)*.025;controls.target.y+=(shot.ty-controls.target.y)*.025;
+ }
  // keep billboard facing camera
  sprite.lookAt(camera.position.x,sprite.position.y,camera.position.z);
  controls.update();renderer.render(scene,camera);
