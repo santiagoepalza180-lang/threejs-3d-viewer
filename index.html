@@ -185,7 +185,9 @@ streetCar(-7,-2.5);
 const taxi=new THREE.Group();
 const taxiBody=new THREE.Mesh(new THREE.BoxGeometry(2.15,.62,1.12),mat(0xd9a83e,.42,.18));taxiBody.position.y=.62;taxiBody.castShadow=true;taxi.add(taxiBody);
 const taxiCab=new THREE.Mesh(new THREE.BoxGeometry(1.12,.55,.94),glass);taxiCab.position.set(-.08,1.17,0);taxiCab.castShadow=true;taxi.add(taxiCab);
-const taxiWheels=[];for(const wx of [-.68,.72])for(const wz of [-.57,.57]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.13,16),rubber);wh.rotation.x=Math.PI/2;wh.position.set(wx,.32,wz);taxi.add(wh);taxiWheels.push(wh)}\nconst taxiRoofSign=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.3),mat(0xffe07b,.35));taxiRoofSign.position.set(-.08,1.53,0);taxi.add(taxiRoofSign);\nfor(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0xfff0b0}));lamp.position.set(1.08,.72,side*.38);taxi.add(lamp);const beam=new THREE.PointLight(0xffdf9a,1.4,5);beam.position.set(1.15,.72,side*.38);taxi.add(beam)}
+const taxiWheels=[];for(const wx of [-.68,.72])for(const wz of [-.57,.57]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.13,16),rubber);wh.rotation.x=Math.PI/2;wh.position.set(wx,.32,wz);taxi.add(wh);taxiWheels.push(wh)}
+const taxiRoofSign=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.3),mat(0xffe07b,.35));taxiRoofSign.position.set(-.08,1.53,0);taxi.add(taxiRoofSign);
+for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0xfff0b0}));lamp.position.set(1.08,.72,side*.38);taxi.add(lamp);const beam=new THREE.PointLight(0xffdf9a,1.4,5);beam.position.set(1.15,.72,side*.38);taxi.add(beam)}
 taxi.position.set(-13,0,-3.5);scene.add(taxi);
 const shop=new THREE.Group();
 const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.5,.22,.75),mat(0xb94f43,.8));canopy.position.set(0,2.55,-1.55);shop.add(canopy);
