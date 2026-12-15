@@ -34,6 +34,8 @@ button.primary{background:#167ba5;border-color:#39bce9}button:active{transform:s
     <button class="primary" id="play">▶ Reproducir 10 s</button>
     <button id="record">● Grabar</button>
     <button id="reset">↺ Reiniciar</button>
+    <button id="mode">Personaje: 2D</button>
+    <button id="cine">Cámara cine: OFF</button>
   </div>
   <div class="status">Estado: <span id="state">Listo</span> · Tiempo: <span id="timer">00:00</span><br>Arrastra para girar la cámara y usa dos dedos para acercar.</div>
 </section>
@@ -46,7 +48,7 @@ const host=document.querySelector('#stage');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91b9d2); scene.fog=new THREE.Fog(0x91b9d2,18,58);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,150); camera.position.set(7,5.2,10);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08; renderer.setClearColor(0x91b9d2,1);
 host.appendChild(renderer.domElement);
@@ -209,6 +211,43 @@ function drawCharacter(t){
 const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
 const sprite=new THREE.Mesh(new THREE.PlaneGeometry(2.7,4.05),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
 sprite.position.set(0,2.05,0);scene.add(sprite);
+// Personaje 3D articulado seleccionable: conserva el dibujo 2D como modo original
+const rig=new THREE.Group();scene.add(rig);
+const skin=mat(0xf0c7a4,.82),shirt=mat(0xe05f49,.78),pants=mat(0x26364b,.82),hair=mat(0x49352d,.9),shoeMat=mat(0x172638,.65),eyeMat=mat(0x17202b,.4),white=mat(0xfff2dc,.5);
+function ellipsoid(parent,material,pos,scale){const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function limb(parent,material,length,radius){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,Math.max(.08,length-radius*2),5,12),material);mesh.position.y=-length/2;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+ellipsoid(rig,shirt,[0,1.78,0],[.62,.83,.34]);
+ellipsoid(rig,white,[0,2.28,.31],[.19,.25,.055]);
+const neck=ellipsoid(rig,skin,[0,2.55,0],[.19,.25,.19]);
+const headPivot=new THREE.Group();headPivot.position.set(0,2.78,0);rig.add(headPivot);
+ellipsoid(headPivot,skin,[0,.48,0],[.52,.61,.43]);
+ellipsoid(headPivot,hair,[0,.87,-.015],[.53,.28,.44]);
+ellipsoid(headPivot,hair,[-.43,.66,0],[.12,.27,.35]);ellipsoid(headPivot,hair,[.43,.66,0],[.12,.27,.35]);
+for(const x of [-.19,.19]){
+ ellipsoid(headPivot,white,[x,.5,.385],[.105,.13,.045]);
+ ellipsoid(headPivot,eyeMat,[x,.5,.427],[.045,.075,.025]);
+ const brow=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.045),hair);brow.position.set(x,.69,.39);brow.rotation.z=x<0?-.12:.12;headPivot.add(brow);
+}
+ellipsoid(headPivot,skin,[0,.34,.43],[.075,.07,.07]);
+const smileCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.12,.22,.405),new THREE.Vector3(0,.15,.47),new THREE.Vector3(.12,.22,.405));
+const smile=new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.018,6,false),eyeMat);headPivot.add(smile);
+const armPivots=[],legPivots=[];
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.57,2.28,0);rig.add(arm);armPivots.push(arm);
+ limb(arm,shirt,.63,.16);
+ const elbow=new THREE.Group();elbow.position.y=-.59;arm.add(elbow);limb(elbow,skin,.55,.115);
+ ellipsoid(elbow,skin,[0,-.84,.015],[.14,.16,.13]);
+ for(let k=0;k<3;k++){const finger=ellipsoid(elbow,skin,[(k-1)*.065,-.98,.045],[.035,.12,.035]);finger.rotation.z=(k-1)*-.12}
+ const leg=new THREE.Group();leg.position.set(side*.27,1.08,0);rig.add(leg);legPivots.push(leg);
+ limb(leg,pants,.72,.19);
+ const shin=new THREE.Group();shin.position.y=-.66;leg.add(shin);limb(shin,pants,.58,.145);
+ const shoe=ellipsoid(shin,shoeMat,[0,-.98,.16],[.23,.13,.36]);shoe.rotation.x=-.08;
+}
+rig.position.set(0,0,.08);rig.visible=false;
+// Modo de cámara cinematográfica: movimientos suaves durante la reproducción
+let cinematic=false,character3D=false;
+document.querySelector('#mode').onclick=()=>{character3D=!character3D;sprite.visible=!character3D;rig.visible=character3D;document.querySelector('#mode').textContent=character3D?'Personaje: 3D':'Personaje: 2D';};
+document.querySelector('#cine').onclick=()=>{cinematic=!cinematic;document.querySelector('#cine').textContent='Cámara cine: '+(cinematic?'ON':'OFF');state.textContent=cinematic?'Cámara cinematográfica activada':'Cámara manual';};
 // subtle 3D pedestal / path
 const path=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.9,.08,48),mat(0x9b9b83));path.position.set(0,.04,0);path.receiveShadow=true;scene.add(path);
 let start=performance.now(),running=false,elapsed=0,recording=false,recorder=null,chunks=[];
@@ -221,7 +260,9 @@ document.querySelector('#record').onclick=()=>{
  if(recording){if(recorder&&recorder.state==='recording')recorder.stop();recording=false;state.textContent='Preparando descarga…';return}
  if(!renderer.domElement.captureStream||!window.MediaRecorder){state.textContent='Grabación no compatible en este navegador';return}
  const stream=renderer.domElement.captureStream(30);chunks=[];
- try{recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'})}catch(e){recorder=new MediaRecorder(stream)}
+ const supported=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+ const mime=supported.find(type=>MediaRecorder.isTypeSupported?.(type));
+ try{recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(track=>track.stop());state.textContent='No se pudo iniciar la grabación';return}
  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  recorder.onstop=()=>{stream.getTracks().forEach(track=>track.stop());const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='escena-threejs-10s.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);state.textContent='Grabación descargada (WebM)'};
  recorder.start();recording=true;begin();state.textContent='Grabando…';
@@ -230,10 +271,18 @@ function animate(now){
  requestAnimationFrame(animate);const t=now/1000;
  if(running){elapsed=(now-start)/1000;if(elapsed>=10){elapsed=10;running=false;if(recording&&recorder&&recorder.state==='recording'){recorder.stop();recording=false;}else state.textContent='Animación terminada';}setTime(elapsed)}
  drawCharacter(running?elapsed:t);tex.needsUpdate=true;
+ const motionTime=running?elapsed:t;
+ const walk=Math.sin(motionTime*7);
  sprite.position.x=running?Math.sin(elapsed*.8)*1.35:Math.sin(t*.3)*.2;
- contactShadow.position.x=sprite.position.x; contactShadow.scale.setScalar(1+Math.sin(t*7)*.035);
+ rig.position.x=character3D?sprite.position.x:0;
+ rig.position.y=character3D?Math.abs(Math.sin(motionTime*7))*.045:0;
+ rig.rotation.y=character3D?Math.sin(motionTime*.7)*.13:0;
+ headPivot.rotation.z=character3D?Math.sin(motionTime*2.2)*.035:0;
+ armPivots[0].rotation.x=character3D?walk*.52:0;armPivots[1].rotation.x=character3D?-walk*.52:0;
+ legPivots[0].rotation.x=character3D?-walk*.48:0;legPivots[1].rotation.x=character3D?walk*.48:0;
+ contactShadow.position.x=character3D?rig.position.x:sprite.position.x;contactShadow.scale.setScalar(1+Math.sin(t*7)*.035);
  sprite.rotation.y=Math.sin(t*.7)*.12;
- if(running){camera.position.x+=(7+Math.sin(elapsed*.35)*.45-camera.position.x)*.012;camera.position.y+=(5.2+Math.sin(elapsed*.5)*.12-camera.position.y)*.012;}
+ if(running&&cinematic){camera.position.x+=(7+Math.sin(elapsed*.48)*1.05-camera.position.x)*.018;camera.position.y+=(5.2+Math.sin(elapsed*.72)*.3-camera.position.y)*.018;camera.position.z+=(10+Math.sin(elapsed*.32)*.45-camera.position.z)*.012;controls.target.x+=(sprite.position.x*.12-controls.target.x)*.02;}
  // keep billboard facing camera
  sprite.lookAt(camera.position.x,sprite.position.y,camera.position.z);
  controls.update();renderer.render(scene,camera);
