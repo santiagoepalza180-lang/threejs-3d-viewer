@@ -44,8 +44,24 @@ button.active{background:#155d76;border-color:#62d6ff;box-shadow:inset 0 0 0 1px
 </section>
 <div id="hint">NEXUS STUDIO · BUILD 2.1 · ESCENAS Y CÁMARA</div><div id="runtimeError" hidden style="position:fixed;z-index:20;left:12px;right:12px;bottom:48px;padding:12px;border:1px solid #ff7777;border-radius:10px;background:#351a20;color:#fff;font:12px system-ui"></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+let THREE, OrbitControls;
+try {
+  const threeModule = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  const controlsModule = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
+  THREE = threeModule;
+  OrbitControls = controlsModule.OrbitControls;
+} catch (firstError) {
+  try {
+    const threeModule = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+    const controlsModule = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
+    THREE = threeModule;
+    OrbitControls = controlsModule.OrbitControls;
+  } catch (secondError) {
+    const box = document.querySelector('#runtimeError');
+    if (box) { box.hidden = false; box.textContent = 'No se pudo cargar el motor 3D. Comprueba tu conexión e inténtalo de nuevo. Detalle: ' + (secondError?.message || firstError?.message || 'Error de módulos'); }
+    throw secondError;
+  }
+}
 
 const host=document.querySelector('#stage');
 window.addEventListener('error',e=>{const box=document.querySelector('#runtimeError');if(box){box.hidden=false;box.textContent='Error de escena: '+(e.message||'No se pudo iniciar el motor 3D');}});
