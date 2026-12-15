@@ -32,7 +32,7 @@ button.active{background:#155d76;border-color:#62d6ff;box-shadow:inset 0 0 0 1px
 <body>
 <div id="stage"></div>
 <section class="panel">
-  <h1>NEXUS STUDIO <span style="font-size:10px;color:#55d5ff;vertical-align:middle">v2.0</span></h1>
+  <h1>NEXUS STUDIO <span style="font-size:10px;color:#55d5ff;vertical-align:middle">v2.1</span></h1>
   <div class="sub">ESTUDIO 3D · personaje volumétrico activo · ciudad cinematográfica</div>
   <div class="groupTitle">Producción</div>
   <div class="row"><button class="primary" id="play">▶ Reproducir</button><button id="record">● Grabar</button><button id="reset">↺ Reiniciar</button><button id="duration">Duración: 15 s</button></div><div class="row" style="align-items:center;margin-top:8px"><label for="characterScale" style="font-size:11px;color:#a9bed7">Escala del personaje</label><input id="characterScale" type="range" min=".75" max="1.4" step=".05" value="1" style="flex:1;min-width:90px;accent-color:#62d6ff"></div>
@@ -42,7 +42,7 @@ button.active{background:#155d76;border-color:#62d6ff;box-shadow:inset 0 0 0 1px
   <div class="row"><button id="cine">Cámara cine: OFF</button><button id="cameraShot">Plano: Medio</button><button id="ambience">Ambiente: Día</button><button id="worldTheme">Escenario: Ciudad</button><button id="cameraHome">Encuadre inicial</button></div>
   <div class="status">Estado: <span id="state">Listo</span> · Tiempo: <span id="timer">00:00</span><div class="meter"><i id="progress"></i></div><div style="margin-top:8px">Arrastra para girar · pellizca para acercar · usa los controles para dirigir la escena.</div></div>
 </section>
-<div id="hint">NEXUS STUDIO · BUILD 2.0 · MOTOR 3D ACTIVO</div><div id="runtimeError" hidden style="position:fixed;z-index:20;left:12px;right:12px;bottom:48px;padding:12px;border:1px solid #ff7777;border-radius:10px;background:#351a20;color:#fff;font:12px system-ui"></div>
+<div id="hint">NEXUS STUDIO · BUILD 2.1 · ESCENAS Y CÁMARA</div><div id="runtimeError" hidden style="position:fixed;z-index:20;left:12px;right:12px;bottom:48px;padding:12px;border:1px solid #ff7777;border-radius:10px;background:#351a20;color:#fff;font:12px system-ui"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
@@ -185,7 +185,7 @@ streetCar(-7,-2.5);
 const taxi=new THREE.Group();
 const taxiBody=new THREE.Mesh(new THREE.BoxGeometry(2.15,.62,1.12),mat(0xd9a83e,.42,.18));taxiBody.position.y=.62;taxiBody.castShadow=true;taxi.add(taxiBody);
 const taxiCab=new THREE.Mesh(new THREE.BoxGeometry(1.12,.55,.94),glass);taxiCab.position.set(-.08,1.17,0);taxiCab.castShadow=true;taxi.add(taxiCab);
-for(const wx of [-.68,.72])for(const wz of [-.57,.57]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.13,16),rubber);wh.rotation.x=Math.PI/2;wh.position.set(wx,.32,wz);taxi.add(wh)}
+const taxiWheels=[];for(const wx of [-.68,.72])for(const wz of [-.57,.57]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.13,16),rubber);wh.rotation.x=Math.PI/2;wh.position.set(wx,.32,wz);taxi.add(wh);taxiWheels.push(wh)}\nconst taxiRoofSign=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.3),mat(0xffe07b,.35));taxiRoofSign.position.set(-.08,1.53,0);taxi.add(taxiRoofSign);\nfor(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0xfff0b0}));lamp.position.set(1.08,.72,side*.38);taxi.add(lamp);const beam=new THREE.PointLight(0xffdf9a,1.4,5);beam.position.set(1.15,.72,side*.38);taxi.add(beam)}
 taxi.position.set(-13,0,-3.5);scene.add(taxi);
 const shop=new THREE.Group();
 const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.5,.22,.75),mat(0xb94f43,.8));canopy.position.set(0,2.55,-1.55);shop.add(canopy);
@@ -386,7 +386,7 @@ function animate(now){
 if(actionMode===4){legPivots[0].rotation.x=-.48;legPivots[1].rotation.x=-.48;armPivots[0].rotation.z=.48;armPivots[1].rotation.z=-.48;}
  contactShadow.position.x=character3D?rig.position.x:sprite.position.x;contactShadow.scale.setScalar(1+Math.sin(t*7)*.035);
  sprite.rotation.y=Math.sin(t*.7)*.12;
- taxi.position.x=-13+((t*.85)%27);
+ taxi.position.x=-13+((t*.85)%27);taxiWheels.forEach(w=>{w.rotation.z-=.045;});taxiRoofSign.rotation.y=Math.sin(t*2)*.08;
  if(running&&cinematic){
  const shot=elapsed<4?{x:5.4,y:3.3,z:7.4,tx:0,ty:1.8}:elapsed<9?{x:8.8,y:5.1,z:11.5,tx:.3,ty:1.55}:elapsed<12?{x:3.1,y:3.1,z:5.2,tx:0,ty:2.25}:{x:6.1,y:4.2,z:8.8,tx:-.25,ty:1.7};
  camera.position.x+=(shot.x+Math.sin(elapsed*.55)*.35-camera.position.x)*.025;
